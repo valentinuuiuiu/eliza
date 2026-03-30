@@ -19,6 +19,7 @@ export * from './testing';
 export * from './settings';
 export * from './wallet';
 export * from './lp';
+export * from './chain';
 export * from './pdf';
 export * from './video';
 export * from './browser';

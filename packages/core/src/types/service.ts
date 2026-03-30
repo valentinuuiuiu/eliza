@@ -30,6 +30,11 @@ export interface ServiceTypeRegistry {
   MESSAGE: 'message';
   POST: 'post';
   UNKNOWN: 'unknown';
+  // ── Web3 / DeFi services ──────────────────────────────────────────────────
+  /** Low-level RPC connectivity for a specific chain (IChainService) */
+  CHAIN: 'chain';
+  /** Token swap execution via DEX aggregators (ISwapService) */
+  SWAP: 'swap';
 }
 
 /**
@@ -99,6 +104,9 @@ export const ServiceType = {
   MESSAGE: 'message',
   POST: 'post',
   UNKNOWN: 'unknown',
+  // ── Web3 / DeFi services ──────────────────────────────────────────────────
+  CHAIN: 'chain',
+  SWAP: 'swap',
 } as const satisfies ServiceTypeRegistry;
 
 /**

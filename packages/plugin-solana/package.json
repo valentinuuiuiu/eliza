@@ -1,0 +1,39 @@
+{
+  "name": "@elizaos/plugin-solana",
+  "version": "1.0.0",
+  "description": "ElizaOS Solana plugin — SVM wallet management, SPL token transfers, and Jupiter aggregator swaps",
+  "keywords": ["elizaos", "plugin", "solana", "svm", "jupiter", "defi", "web3"],
+  "license": "MIT",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@elizaos/core": "workspace:*",
+    "@solana/web3.js": "^1.95.8",
+    "@solana/spl-token": "^0.4.9",
+    "bs58": "^6.0.0",
+    "cross-fetch": "^4.0.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0"
+  },
+  "peerDependencies": {
+    "@elizaos/core": "workspace:*"
+  }
+}

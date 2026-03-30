@@ -1,0 +1,37 @@
+{
+  "name": "@elizaos/plugin-evm",
+  "version": "1.0.0",
+  "description": "ElizaOS EVM plugin — multi-chain wallet management, ERC-20 transfers, and 1inch aggregator swaps",
+  "keywords": ["elizaos", "plugin", "evm", "ethereum", "base", "arbitrum", "defi", "web3", "1inch"],
+  "license": "MIT",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@elizaos/core": "workspace:*",
+    "viem": "^2.21.0",
+    "cross-fetch": "^4.0.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0"
+  },
+  "peerDependencies": {
+    "@elizaos/core": "workspace:*"
+  }
+}

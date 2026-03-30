@@ -4,6 +4,7 @@ import type { Memory } from './memory';
 import type { ModelTypeName } from './model';
 import type { Metadata, UUID } from './primitives';
 import type { IAgentRuntime } from './runtime';
+import type { ChainOperationResult, SwapQuote, TransactionReceipt } from './chain';
 
 /**
  * Standard event types across all platforms
@@ -55,6 +56,28 @@ export enum EventType {
 
   // Model events
   MODEL_USED = 'MODEL_USED',
+
+  // ── Web3 / DeFi events ────────────────────────────────────────────────────
+  /** Agent has submitted a transaction to the mempool / RPC */
+  TRANSACTION_SUBMITTED = 'TRANSACTION_SUBMITTED',
+  /** Transaction is confirmed on-chain (receipt available) */
+  TRANSACTION_CONFIRMED = 'TRANSACTION_CONFIRMED',
+  /** Transaction reverted or failed */
+  TRANSACTION_FAILED = 'TRANSACTION_FAILED',
+  /** Agent executed a token swap */
+  SWAP_EXECUTED = 'SWAP_EXECUTED',
+  /** Agent completed a native or token transfer */
+  TRANSFER_EXECUTED = 'TRANSFER_EXECUTED',
+  /** Agent added liquidity to a pool */
+  LIQUIDITY_ADDED = 'LIQUIDITY_ADDED',
+  /** Agent removed liquidity from a pool */
+  LIQUIDITY_REMOVED = 'LIQUIDITY_REMOVED',
+  /** Wallet balance changed (detected via polling or subscription) */
+  BALANCE_CHANGED = 'BALANCE_CHANGED',
+  /** Price alert threshold crossed for a tracked token */
+  PRICE_ALERT = 'PRICE_ALERT',
+  /** Risk evaluator flagged a transaction as high risk */
+  RISK_FLAGGED = 'RISK_FLAGGED',
 }
 
 /**
@@ -186,6 +209,81 @@ export type MessageReceivedHandlerParams = {
   onComplete?: () => void;
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Web3 / DeFi Event Payloads
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Base payload for any on-chain transaction event */
+export interface TransactionEventPayload extends EventPayload {
+  chainId: string;
+  txHash: string;
+  result: ChainOperationResult;
+  /** Human-readable description of what the transaction does */
+  description?: string;
+  /** Agent's wallet address that signed the transaction */
+  signerAddress?: string;
+}
+
+/** Payload for SWAP_EXECUTED events */
+export interface SwapEventPayload extends TransactionEventPayload {
+  quote: SwapQuote;
+  /** Actual output amount received (may differ from quote due to slippage) */
+  actualOutputAmount?: string;
+}
+
+/** Payload for TRANSFER_EXECUTED events */
+export interface TransferEventPayload extends TransactionEventPayload {
+  /** Token address or 'native' */
+  tokenAddress: string;
+  tokenSymbol?: string;
+  amount: string;
+  fromAddress: string;
+  toAddress: string;
+}
+
+/** Payload for LIQUIDITY_ADDED / LIQUIDITY_REMOVED events */
+export interface LiquidityEventPayload extends TransactionEventPayload {
+  dex: string;
+  poolId: string;
+  tokenASymbol?: string;
+  tokenBSymbol?: string;
+  tokenAAmount?: string;
+  tokenBAmount?: string;
+  lpTokensAmount?: string;
+}
+
+/** Payload for BALANCE_CHANGED events */
+export interface BalanceChangedPayload extends EventPayload {
+  chainId: string;
+  walletAddress: string;
+  tokenAddress: string;
+  tokenSymbol?: string;
+  previousBalance: string;
+  newBalance: string;
+  delta: string;
+}
+
+/** Payload for PRICE_ALERT events */
+export interface PriceAlertPayload extends EventPayload {
+  chainId: string;
+  tokenAddress: string;
+  tokenSymbol: string;
+  currentPriceUsd: number;
+  thresholdPriceUsd: number;
+  direction: 'above' | 'below';
+}
+
+/** Payload for RISK_FLAGGED events */
+export interface RiskFlaggedPayload extends EventPayload {
+  chainId: string;
+  txHash?: string;
+  riskLevel: 'low' | 'medium' | 'high' | 'critical';
+  reasons: string[];
+  /** The blocked action name, if transaction was halted */
+  blockedAction?: string;
+  metadata?: Record<string, unknown>;
+}
+
 /**
  * Maps event types to their corresponding payload types
  */
@@ -211,6 +309,17 @@ export interface EventPayloadMap {
   [EventType.EVALUATOR_STARTED]: EvaluatorEventPayload;
   [EventType.EVALUATOR_COMPLETED]: EvaluatorEventPayload;
   [EventType.MODEL_USED]: ModelEventPayload;
+  // Web3 / DeFi events
+  [EventType.TRANSACTION_SUBMITTED]: TransactionEventPayload;
+  [EventType.TRANSACTION_CONFIRMED]: TransactionEventPayload;
+  [EventType.TRANSACTION_FAILED]: TransactionEventPayload;
+  [EventType.SWAP_EXECUTED]: SwapEventPayload;
+  [EventType.TRANSFER_EXECUTED]: TransferEventPayload;
+  [EventType.LIQUIDITY_ADDED]: LiquidityEventPayload;
+  [EventType.LIQUIDITY_REMOVED]: LiquidityEventPayload;
+  [EventType.BALANCE_CHANGED]: BalanceChangedPayload;
+  [EventType.PRICE_ALERT]: PriceAlertPayload;
+  [EventType.RISK_FLAGGED]: RiskFlaggedPayload;
 }
 
 /**
